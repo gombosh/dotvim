@@ -3,9 +3,10 @@ name: Neovim Configuration Test
 
 on:
   push:
-    branches: [ "master", "lua-migration" ]
+    branches: [ "master" ]
   pull_request:
-    branches: [ "master", "lua-migration" ]
+    branches: [ "master" ]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -15,13 +16,17 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-    - uses: actions/checkout@v3
+    - uses: actions/checkout@v5
 
     - name: Install Neovim and dependencies
       run: |
-        sudo add-apt-repository ppa:neovim-ppa/stable
+        # The Neovim PPA has no build for newer Ubuntu runners, so use the official release
+        curl -fsSL -o /tmp/nvim.tar.gz https://github.com/neovim/neovim/releases/download/stable/nvim-linux-x86_64.tar.gz
+        sudo tar -C /opt -xzf /tmp/nvim.tar.gz
+        sudo ln -sf /opt/nvim-linux-x86_64/bin/nvim /usr/local/bin/nvim
         sudo apt-get update
-        sudo apt-get install -y neovim fzf ripgrep fd-find
+        sudo apt-get install -y fzf ripgrep fd-find
+        nvim --version | head -1
 
     - name: Set up configuration
       run: |
